@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вкусные Горизонты: Концепции Бренда</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Oswald:wght@500;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Unbounded:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Базовые стили и переходы */
+        body, html { 
+            margin: 0; 
+            padding: 0; 
+            overflow: hidden; 
+            background-color: #000; 
+            font-family: 'Inter', sans-serif; 
+            height: 100%;
+        }
+        
+        .slide {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.8s;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            z-index: 10;
+        }
+
+        /* Премиальный эффект приближения фона (Ken Burns effect) */
+        .full-img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1);
+            transition: transform 10s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            will-change: transform;
+        }
+        .slide.active .full-img-container img {
+            transform: scale(1.06);
+        }
+
+        /* Контейнер для полноэкранных квадратных логотипов */
+        .logo-img-container {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2vh; /* Уменьшен отступ, чтобы картинка была во весь экран */
+        }
+        .logo-img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transform: scale(1);
+            transition: transform 10s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            will-change: transform;
+        }
+        .slide.active .logo-img-container img {
+            transform: scale(1.03);
+        }
+        
+        /* Концепция 1: Premium */
+        .c1-font-title { font-family: 'Playfair Display', serif; }
+        .c1-font-body { font-family: 'Montserrat', sans-serif; }
+        .c1-bg { background-color: #1A1A1D; color: #FDFBF7; }
+        .c1-gold { color: #D4AF37; }
+        .c1-overlay { background: linear-gradient(to right, rgba(26,26,29,0.98) 0%, rgba(26,26,29,0.85) 40%, transparent 100%); }
+        
+        /* Концепция 2: Neon Rave */
+        .c2-font-title { font-family: 'Oswald', sans-serif; text-transform: uppercase; }
+        .c2-font-body { font-family: 'Inter', sans-serif; }
+        .c2-bg { background-color: #1A1A1D; color: #fff; }
+        .c2-neon-pink { color: #FF69B4; text-shadow: 0 0 15px rgba(255,105,180,0.8), 0 0 30px rgba(255,105,180,0.4); }
+        .c2-neon-blue { color: #0000FF; text-shadow: 0 0 15px rgba(0,0,255,0.8), 0 0 30px rgba(0,0,255,0.4); }
+        .c2-neon-yellow { color: #FFFF00; text-shadow: 0 0 15px rgba(255,255,0,0.8); }
+        .c2-overlay { background: linear-gradient(to right, rgba(20,20,22,0.98) 0%, rgba(20,20,22,0.7) 50%, transparent 100%); }
+        
+        /* Концепция 3: Neo-Archaic */
+        .c3-font-title { font-family: 'Playfair Display', serif; font-weight: 600; }
+        .c3-font-body { font-family: 'Inter', sans-serif; }
+        .c3-bg { background-color: #2A2726; color: #E4DFD0; }
+        .c3-accent { color: #8C3A35; }
+        .c3-green { color: #7A8B78; }
+        .c3-overlay { background: linear-gradient(to right, rgba(42,39,38,0.98) 0%, rgba(42,39,38,0.8) 45%, transparent 100%); }
+        
+        /* Концепция 4: Smart Luxury */
+        .c4-font-title { font-family: 'Unbounded', sans-serif; }
+        .c4-font-body { font-family: 'Inter', sans-serif; }
+        .c4-bg { background-color: #2C2C30; color: #D3D8DE; }
+        .c4-accent { color: #FF5E3A; }
+        .c4-overlay { background: linear-gradient(to right, rgba(30,30,34,0.98) 0%, rgba(30,30,34,0.8) 40%, transparent 100%); }
+
+        /* Элементы интерфейса */
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 50%;
+            width: 54px;
+            height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 100;
+        }
+        .nav-btn:hover { 
+            background: rgba(255, 255, 255, 0.15); 
+            transform: scale(1.1); 
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .dots-container { 
+            position: absolute; 
+            bottom: 30px; 
+            left: 0; 
+            right: 0; 
+            display: flex; 
+            justify-content: center; 
+            gap: 10px; 
+            z-index: 100; 
+            flex-wrap: wrap;
+            padding: 0 1rem;
+        }
+        
+        .dot { 
+            width: 6px; 
+            height: 6px; 
+            border-radius: 50%; 
+            background: rgba(255,255,255,0.2); 
+            cursor: pointer; 
+            transition: all 0.4s ease; 
+        }
+        
+        .dot.active { 
+            background: white; 
+            transform: scale(1.5); 
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        /* Контейнеры контента */
+        .slide-content { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            width: 100%; 
+            height: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            padding: 3rem;
+            position: relative;
+            z-index: 20;
+        }
+
+        .full-img-container {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            overflow: hidden;
+        }
+
+        .overlay-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr; gap: 3rem; }
+        @media (min-width: 768px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+        
+        .color-swatch { 
+            width: 36px; 
+            height: 36px; 
+            border-radius: 8px; 
+            display: inline-block; 
+            vertical-align: middle; 
+            margin-right: 12px; 
+            border: 1px solid rgba(255,255,255,0.15); 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Кнопки управления -->
+    <button id="prevBtn" class="nav-btn absolute left-6 top-1/2 -translate-y-1/2" aria-label="Предыдущий слайд">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <button id="nextBtn" class="nav-btn absolute right-6 top-1/2 -translate-y-1/2" aria-label="Следующий слайд">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <div class="dots-container" id="dotsContainer"></div>
+
+    <!-- СЛАЙДЫ -->
+
+    <!-- Слайд 1: Титульный -->
+    <div class="slide active" style="background: linear-gradient(135deg, #121214 0%, #1c1a1a 100%); color: #FDFBF7;">
+        <div class="slide-content items-center text-center">
+            <div class="w-20 h-20 border-b-[3px] border-white/80 rounded-b-full mb-10 flex items-end justify-center pb-2 opacity-90 transition-transform duration-700 hover:scale-110">
+                <div class="w-10 h-10 bg-white/90 rounded-full shadow-[0_0_20px_rgba(255,255,255,0.3)]"></div>
+            </div>
+            <h1 class="text-6xl md:text-8xl font-light mb-6 tracking-tight" style="font-family: 'Playfair Display', serif;">Вкусные Горизонты</h1>
+            <p class="text-xl md:text-2xl opacity-70 tracking-[0.3em] uppercase mt-4" style="font-family: 'Montserrat', sans-serif;">Брендинг & Стратегия</p>
+            <div class="mt-16 text-sm opacity-40 font-light tracking-widest">Навигация: стрелки или свайп</div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- КОНЦЕПЦИЯ 01: ЭСТЕТИКА СОЛНЦА -->
+    <!-- ============================================ -->
+
+    <!-- C1 S1: Обложка -->
+    <div class="slide c1-bg">
+        <div class="full-img-container">
+            <!-- ======================================================== -->
+            <!-- 🖼️ ИЗОБРАЖЕНИЕ: ОБЛОЖКА КОНЦЕПЦИИ 1 (файл: 1.webp) -->
+            <!-- ======================================================== -->
+            <img src="1.webp" alt="Cover C1" onerror="this.src='https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=2000'">
+        </div>
+        <div class="overlay-layer c1-overlay"></div>
+        <div class="slide-content md:px-16">
+            <div class="uppercase tracking-[0.4em] text-sm c1-gold mb-6 c1-font-body font-bold opacity-90">Концепция 01</div>
+            <h1 class="text-7xl md:text-9xl c1-font-title mb-8 leading-none">Эстетика<br><span class="c1-gold">Солнца</span></h1>
+            <p class="text-2xl md:text-3xl c1-font-body opacity-90 max-w-2xl border-l-4 border-[#D4AF37] pl-8 italic font-light">Безупречность в каждой детали премиум-сегмента.</p>
+        </div>
+    </div>
+
+    <!-- C1 S2: Инфо -->
+    <div class="slide c1-bg">
+        <div class="slide-content md:px-16">
+            <h2 class="text-5xl md:text-6xl c1-font-title mb-12 c1-gold">Философия & Стиль</h2>
+            <div class="grid-2 items-center">
+                <div class="space-y-10">
+                    <div>
+                        <h3 class="text-sm font-bold uppercase tracking-[0.3em] mb-4 opacity-50 c1-font-body">Позиционирование</h3>
+                        <p class="text-xl c1-font-body leading-relaxed font-light">Высокое гастрономическое искусство. Архитектурные формы, подчеркивающие статус и абсолютную чистоту сервиса.</p>
+                    </div>
+                    <div class="bg-white/5 p-8 rounded-2xl border border-white/10 shadow-2xl backdrop-blur-sm">
+                        <h3 class="text-sm font-bold uppercase tracking-[0.3em] mb-6 opacity-80 c1-font-body">Палитра</h3>
+                        <div class="flex flex-col gap-6 c1-font-body text-lg">
+                            <div class="flex items-center"><span class="color-swatch" style="background-color: #1A1A1D;"></span> Глубокий Обсидиан</div>
+                            <div class="flex items-center"><span class="color-swatch" style="background-color: #D4AF37;"></span> Сусальное Золото</div>
+                            <div class="flex items-center"><span class="color-swatch" style="background-color: #FDFBF7;"></span> Жемчужный Крем</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-10 pl-0 md:pl-10 border-l border-white/10 h-full flex flex-col justify-center">
+                    <div>
+                        <h3 class="text-sm font-bold uppercase tracking-[0.3em] mb-6 opacity-50 c1-font-body">Типографика</h3>
+                        <p class="text-5xl c1-font-title mb-4">Playfair Display</p>
+                        <p class="text-xl c1-font-body uppercase tracking-[0.3em] opacity-80 text-[#D4AF37]">Montserrat</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- C1 S3: Логотип (АККУРАТНАЯ ЦВЕТНАЯ ПЛАШКА) -->
+    <div class="slide c1-bg">
+        <div class="logo-img-container">
+            <!-- ======================================================== -->
+            <!-- 🖼️ ИЗОБРАЖЕНИЕ: ЛОГОТИП КОНЦЕПЦИИ 1 (файл: 1_1.webp) -->
+            <!-- ======================================================== -->
+            <img src="1_1.webp" alt="Logo C1" onerror="this.src='https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&q=80&w=2000'">
+        </div>
+        
+        <!-- Смещенный текстовый блок на однотонном фоне -->
+        <div class="absolute bottom-6 left-6 md:bottom-12 md:left-12 z-20 max-w-[85vw] md:max-w-md pointer-events-auto">
+            <div class="bg-[#D4AF37] text-[#1A1A1D] p-6 md:p-8 rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.5)]">
+                <h2 class="text-4xl md:text-5xl c1-font-title mb-3 leading-tight font-bold">Символ <br>Статуса</h2>
+                <p class="text-sm md:text-base c1-font-body opacity-90 leading-relaxed font-medium">Логотип выступает в роли ювелирного клейма. Мы используем контурные линии, вдохновленные восходом, превращая их в архитектурный знак бескомпромиссного качества.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- C1 S4: Веб-сайт -->
+    <div class="slide c1-bg">
+        <div class="full-img-container">
+            <!-- ======================================================== -->
+            <!-- 🖼️ ИЗОБРАЖЕНИЕ: САЙТ КОНЦЕПЦИИ 1 (файл: 1_2.webp) -->
+            <!-- ======================================================== -->
+            <img src="1_2.webp" alt="Web C1" onerror="this.src='https://images.unsplash.com/photo-1551650975-87deedd944c3?auto=format&fit=crop&q=80&w=2000'">
+        </div>
+        <div class="overlay-layer c1-overlay"></div>
+        <div class="slide-content md:px-16">
+            <h2 class="text-6xl md:text-8xl c1-font-title mb-8 leading-tight">Digital <br><span class="c1-gold">Experience</span></h2>
+            <div class="max-w-xl">
+                <p class="text-xl c1-font-body opacity-80 mb-10 leading-relaxed font-light">Интерфейс строится на принципах негативного пространства. Минимум визуального шума, акцент на крупную типографику и высокохудожественные фуд-фотографии.</p>
+                <button class="border border-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#1A1A1D] transition-all duration-500 px-10 py-4 uppercase tracking-[0.2em] text-sm c1-gold font-semibold">Забронировать ивент</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- C1 S5: Визуализация (30% Текст / 70% Изображение) -->
+    <div class="slide c1-bg">
+        <div class="full-img-container opacity-40">
+            <!-- ======================================================== -->
+            <!-- 🖼️ ИЗОБРАЖЕНИЕ: ФОН ДЛЯ ВИЗУАЛИЗАЦИИ 1 (файл: 1.webp) -->
+            <!-- ======================================================== -->
+            <img src="1.webp" alt="Background" onerror="this.src='https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&q=80&w=2000'">
+        </div>
+        <div class="overlay-layer c1-overlay absolute inset-0"></div>
+
+        <div class="slide-content z-10 w-full px-[5%] md:px-[8%]" style="max-width: 1600px;">
+            <div class="grid grid-cols-1 lg:grid-cols-10 gap-8 lg:gap-12 items-center w-full">
+                
+                <!-- 30% Текст -->
+                <div class="w-full lg:col-span-3">
+                    <h2 class="text-5xl lg:text-6xl xl:text-7xl c1-font-title mb-6 leading-tight">
+                        Материальное <br><span class="c1-gold">Воплощение</span>
+                    </h2>
+                    <div class="w-full">
+                        <p class="text-xl c1-font-body opacity-90 leading-relaxed font-light">
+                            Черный акрил, сусальное золото и матовая керамика.<br><br>
+                            <span class="opacity-60 text-base">Кейтеринг как искусство, к которому можно прикоснуться.</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 70% Картинка -->
+                <div class="w-full lg:col-span-7 flex justify-center lg:justify-end">
+                    <div class="relative p-2 lg:p-4 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl transform lg:rotate-2 hover:rotate-0 transition-all duration-700 w-full">
+                        <!-- ======================================================== -->
+                        <!-- 🖼️ ИЗОБРАЖЕНИЕ: КАРТОЧКА ФОТОСТИЛЯ 1 (файл: 1.webp) -->
+                        <!-- ======================================================== -->
+                        <img src="1.webp" 
+                             alt="Visualization C1" 
+                             class="w-full h-auto max-h-[75vh] rounded-lg shadow-lg object-cover"
+                             onerror="this.src='https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&q=80&w=1600'">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- КОНЦЕПЦИЯ 02: ГАСТРОНОМИЧЕСКИЙ РЕЙВ -->
+    <!-- ============================================ -->
+
+    <!-- C2 S1: Обложка -->
+    <div class="slide c2-bg">
+        <div class="full-img-container">
+            <!-- ======================================================== -->
+            <!-- 🖼️ ИЗОБРАЖЕНИЕ: ОБЛОЖКА КОНЦЕПЦИИ 2 (файл: 2.webp) -->
+            <!-- ======================================================== -->
+            <img src="2.webp" alt="Cover C2" onerror="this.src='https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&q=80&w=2000'">
+        </div>
+        <div class="overlay-layer c2-overlay"></div>
+        <div class="slide-content md:px-16">
+            <div class="uppercase tracking-[0.4em] text-sm c2-neon-blue mb-6 c2-font-body font-black opacity-90">Концепция 02</div>
+            <h1 class="text-7xl md:text-9xl c2-font-title mb-8 italic transform -skew-x-6 leading-none tracking-tight">ГАСТРО<br><span class="c2-neon-pink">РЕЙВ</span></h1>
+            <div class="mt-4 transform -skew-x-6">
+                <span class="bg-[#FFFF00] text-[#1A1A1D] px-8 py-3 text-2xl font-black uppercase shadow-[8px_8px_0_#FF69B4] border-2 border-[#1A1A1D]">Взрыв вкуса</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- C2 S2: Инфо -->
+    <div class="slide c2-bg">
+        <div class="slide-content md:px-16">
+            <h2 class="text-5xl md:text-7xl c2-font-title mb-12 c2-neon-yellow italic transform -skew-x-6">Энергия Хаоса</h2>
+            <div class="grid-2">
+                <div class="space-y-10">
+                    <p class="text-2xl c2-font-body leading-relaxed border-l-[6px] border-[#FF69B4] pl-6 font-medium">Крафт для молодежных ивентов. Горизонт как острая точка столкновения противоположностей.</p>
+                    <div class="flex flex-wrap gap-6 c2-font-body font-black text-xl">
+                        <div class="flex items-center px-4 py-2 bg-white/5 border border-white/10 rounded-sm"><span class="color-swatch rounded-none" style="background-color: #FF69B4; box-shadow: 0 0 10px #FF69B4;"></span> PINK</div>
+                        <div class="flex items-center px-4 py-2 bg-white/5 border border-white/10 rounded-sm"><span class="color-swatch rounded-none" style="background-color: #0000FF; box-shadow: 0 0 10px #0000FF;"></span> BLUE</div>
+                        <div class="flex items-center px-4 py-2 bg-white/5 border border-white/10 rounded-sm"><span class="color-swatch rounded-none" style="background-color: #FFFF00; box-shadow: 0 0 10px #FFFF00;"></span> YELLOW</div>
+                    </div>
+                </div>
+                <div class="bg-[#111] p-10 border-t-4 border-[#0000FF]">
+                    <h3 class="text-sm font-bold uppercase tracking-[0.3em] mb-6 opacity-50 c2-font-body">Шрифты</h3>
+                    <p class="text-6xl c2-font-title italic mb-6 text-white" style="font-weight: 900; -webkit-text-stroke: 1px #fff; color: transparent;">DRUK WIDE</p>
+                    <p class="text-2xl c2-font-body font-bold text-[#FF69B4]">PP Neue Pixel</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- C2 S3: Логотип (АККУРАТНАЯ ЦВЕТНАЯ ПЛАШКА) -->
+    <div class="slide c2-bg">
+        <div class="logo-img-container">
+            <!-- ======================================================== -->
+            <!-- 🖼️ ИЗОБРАЖЕНИЕ: ЛОГОТИП КОНЦЕПЦИИ 2 (файл: 2_1.webp) -->
+            <!-- ======================================================== -->
+            <img src="2_1.webp" alt="Logo C2" onerror="this.src='https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&q=80&w=2000'">
+        </div>
+
+        <!-- Смещенный текстовый блок на однотонном фоне -->
+        <div class="absolute bottom-6 left-6 md:bottom-12 md:left-12 z-20 max-w-[85vw] md:max-w-md pointer-events-auto">
+            <div class="bg-[#0000FF] text-white p-6 md:p-8 border-l-[6px] border-[#FF69B4] shadow-[10px_10px_0_rgba(255,105,180,0.5)]">
+                <h2 class="text-4xl md:text-5xl c2-font-title italic -skew-x-6 mb-4 leading-none text-[#FFFF00]">Визуальный <br>Шум</h2>
+                <p class="text-sm md:text-base c2-font-body font-medium leading-relaxed">Логотип — это абстрактная вспышка. Геометрические лучи, которые агрессивно светятся в темноте. Это не просто знак, это мощный сигнал к началу вечеринки.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- C2 S4: Веб-сайт -->
+    <div class="slide c2-bg">
+        <div class="full-img-container">
+            <!-- ======================================================== -->
+            <!-- 🖼️ ИЗОБРАЖЕНИЕ: САЙТ КОНЦЕПЦИИ 2 (файл: 2_2.webp) -->
+            <!-- ======================================================== -->
+            <img src="2_2.webp" alt="Web C2" onerror="this.src='https://images.unsplash.com/photo-1547394765-185e1e68f34e?auto=format&fit=crop&q=80&w=2000'">
+        </div>
+        <div class="overlay-layer c2-overlay"></div>
+        <div class="slide-content md:px-16">
+            <h2 class="text-6xl md:text-8xl c2-font-title italic -skew-x-6 mb-8 leading-none">Digital <br><span class="c2-neon-yellow text-[#1A1A1D] px-4" style="background-color: #FFFF00; text-shadow: none;">Glitch</span></h2>
+            <div class="max-w-xl">
+                <p class="text-2xl c2-font-body font-bold mb-10 leading-relaxed">Сайт, который пульсирует. Анимации загрузки в стиле пиксель-арт, ядовитые ховер-эффекты и нестандартная сетка.</p>
+                <button class="bg-[#0000FF] hover:bg-[#FF69B4] transition-colors duration-300 text-white px-10 py-5 font-black uppercase text-xl tracking-widest transform -skew-x-6 shadow-[6px_6px_0_#fff]">Ворваться в чат</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- C2 S5: Визуализация (30% Текст / 70% Изображение) -->
+    <div class="slide c2-bg">
+        <div class="full-img-container opacity-30">
+            <!-- ======================================================== -->
+            <!-- 🖼️ ИЗОБРАЖЕНИЕ: ФОН ДЛЯ ВИЗУАЛИЗАЦИИ 2 (файл: 2.webp) -->
+            <!-- ======================================================== -->
+            <img src="2.webp" alt="Background" onerror="this.src='https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&q=80&w=2000'">
+        </div>
+        <div class="overlay-layer c2-overlay absolute inset-0"></div>
+
+        <div class="slide-content z-10 w-full px-[5%] md:px-[8%]" style="max-width: 1600px;">
+            <div class="grid grid-cols-1 lg:grid-cols-10 gap-8 lg:gap-12 items-center w-full">
+                
+                <!-- 30% Текст -->
+                <div class="w-full lg:col-span-3">
+                    <h2 class="text-5xl lg:text-6xl xl:text-7xl c2-font-title italic -skew-x-6 mb-6 leading-none">
+                        Эстетика <br><span class="c2-neon-blue">Улиц</span>
+                    </h2>
+                    <div class="w-full">
+                        <p class="text-xl c2-font-body opacity-90 leading-relaxed font-bold">
+                            Прозрачный акрил, массивные силиконовые нашивки и жесткий неоновый свет.<br><br>
+                            <span class="opacity-70 text-base font-medium">Еда подается так, будто это дерзкий арт-объект в ночном клубе.</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 70% Картинка -->
+                <div class="w-full lg:col-span-7 flex justify-center lg:justify-end">
+                    <div class="relative p-2 lg:p-4 bg-black/40 backdrop-blur-md border border-[#0000FF]/50 rounded-2xl shadow-[0_0_40px_rgba(0,0,255,0.4)] transform lg:-rotate-2 hover:rotate-0 transition-all duration-700 w-full">
+                        <!-- ======================================================== -->
+                        <!-- 🖼️ ИЗОБРАЖЕНИЕ: КАРТОЧКА ФОТОСТИЛЯ 2 (файл: 2.webp) -->
+                        <!-- ======================================================== -->
+                        <img src="2.webp" 
+                             alt="Visualization C2" 
+                             class="w-full h-auto max-h-[75vh] rounded-lg shadow-lg object-cover"
+                             onerror="this.src='https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&q=80&w=1600'">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- КОНЦЕПЦИЯ 03: НЕО-АРХАИКА -->
+    <!-- ============================================ -->
+
+    <!-- C3 S1: Обложка -->
+    <div class="slide c3-bg">
+        <div class="full-img-container">
+            <!-- ======================================================== -->
+            <!-- 🖼️ ИЗОБРАЖЕНИЕ: ОБЛОЖКА КОНЦЕПЦИИ 3 (файл: 3.webp) -->
+            <!-- ======================================================== -->
+            <img src="3.webp" alt="Cover C3" onerror="this.src='https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&q=80&w=2000'">
+        </div>
+        <div class="overlay-layer c3-overlay"></div>
+        <div class="slide-content md:px-16">
+            <div class="uppercase tracking-[0.4em] text-sm c3-accent mb-6 c3-font-body font-semibold opacity-90">Концепция 03</div>
+            <h1 class="text-7xl md:text-9xl c3-font-title mb-8 leading-none text-[#E4DFD0]">Нео<br><span class="c3-green">Архаика</span></h1>
+            <p class="text-2xl md:text-3xl c3-font-body opacity-90 max-w-2xl border-l-[3px] border-[#8C3A35] pl-8 font-light">Возвращение к глубинным корням через осознанный премиальный крафт.</p>
+        </div>
+    </div>
+
+    <!-- C3 S2: Инфо -->
+    <div class="slide c3-bg">
+        <div class="slide-content md:px-16">
+            <h2 class="text-5xl md:text-6xl c3-font-title mb-12 c3-accent">Природа & Ремесло</h2>
+            <div class="grid-2">
+                <div class="space-y-10">
+                    <p class="text-xl c3-font-body leading-relaxed font-light opacity-90">Кейтеринг как современный ритуал. Максимальное уважение к натуральным фактурам и локальным смыслам.</p>
+                    <div class="grid grid-cols-2 gap-6 c3-font-body text-lg">
+                        <div class="flex items-center"><span class="color-swatch" style="background-color: #2A2726;"></span> Дерево</div>
+                        <div class="flex items-center"><span class="color-swatch" style="background-color: #7A8B78;"></span> Полынь</div>
+                        <div class="flex items-center"><span class="color-swatch" style="background-color: #E4DFD0;"></span> Лён</div>
+                        <div class="flex items-center"><span class="color-swatch" style="background-color: #8C3A35;"></span> Брусника</div>
+                    </div>
+                </div>
+                <div class="space-y-6 pl-0 md:pl-10 flex flex-col justify-center">
+                    <h3 class="text-sm font-bold uppercase tracking-[0.3em] mb-2 opacity-50 c3-font-body">Типографика</h3>
+                    <p class="text-5xl c3-font-title text-[#E4DFD0]">Современная Вязь</p>
+                    <p class="text-xl c3-font-body opacity-60">Golos Text / Manrope</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- C3 S3: Логотип (АККУРАТНАЯ ЦВЕТНАЯ ПЛАШКА) -->
+    <div class="slide c3-bg">
+        <div class="logo-img-container">
+            <!-- ======================================================== -->
+            <!-- 🖼️ ИЗОБРАЖЕНИЕ: ЛОГОТИП КОНЦЕПЦИИ 3 (файл: 3_1.webp) -->
+            <!-- ======================================================== -->
+            <img src="3_1.webp" alt="Logo C3" onerror="this.src='https://images.unsplash.com/photo-1504196606672-aef5c9cefc92?auto=format&fit=crop&q=80&w=2000'">
+        </div>
+
+        <!-- Смещенный текстовый блок на однотонном фоне -->
+        <div class="absolute bottom-6 left-6 md:bottom-12 md:left-12 z-20 max-w-[85vw] md:max-w-md pointer-events-auto">
+            <div class="bg-[#8C3A35] text-[#E4DFD0] p-6 md:p-8 rounded-xl shadow-[0_15px_40px_rgba(0,0,0,0.6)] border border-[#E4DFD0]/10">
+                <h2 class="text-4xl md:text-5xl c3-font-title mb-3 leading-tight">Живой <br>Орнамент</h2>
+                <p class="text-sm md:text-base c3-font-body opacity-90 leading-relaxed font-light">Сложное геометрическое переплетение, вдохновленное древними символами земли и солнца. Логотип выглядит так, будто он был высечен на камне или аккуратно выжжен на массиве дерева тысячи лет назад.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- C3 S4: Веб-сайт -->
+    <div class="slide c3-bg">
+        <div class="full-img-container">
+            <!-- ======================================================== -->
+            <!-- 🖼️ ИЗОБРАЖЕНИЕ: САЙТ КОНЦЕПЦИИ 3 (файл: 3_2.webp) -->
+            <!-- ======================================================== -->
+            <img src="3_2.webp" alt="Web C3" onerror="this.src='https://images.unsplash.com/photo-1445510861639-5651173bc5d5?auto=format&fit=crop&q=80&w=2000'">
+        </div>
+        <div class="overlay-layer c3-overlay"></div>
+        <div class="slide-content md:px-16">
+            <h2 class="text-6xl md:text-8xl c3-font-title mb-8 leading-tight">Цифровой <br><span class="c3-green">Покой</span></h2>
+            <div class="max-w-xl">
+                <p class="text-xl c3-font-body opacity-80 mb-12 leading-relaxed font-light">Приглушенные земляные тона, органичные плавные переходы и текстурные фоны, напоминающие крафтовую бумагу ручной работы. Дизайн сайта мягко приглашает к созерцанию.</p>
+                <button class="border-b-2 border-[#7A8B78] hover:border-[#8C3A35] transition-colors pb-2 text-xl italic text-[#E4DFD0] c3-font-title">Познакомиться с меню</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- C3 S5: Визуализация (30% Текст / 70% Изображение) -->
+    <div class="slide c3-bg">
+        <div class="full-img-container opacity-50">
+            <!-- ======================================================== -->
+            <!-- 🖼️ ИЗОБРАЖЕНИЕ: ФОН ДЛЯ ВИЗУАЛИЗАЦИИ 3 (файл: 3.webp) -->
+            <!-- ======================================================== -->
+            <img src="3.webp" alt="Background" onerror="this.src='https://images.unsplash.com/photo-1516550893923-42d28e5677af?auto=format&fit=crop&q=80&w=2000'">
+        </div>
+        <div class="overlay-layer c3-overlay absolute inset-0"></div>
+
+        <div class="slide-content z-10 w-full px-[5%] md:px-[8%]" style="max-width: 1600px;">
+            <div class="grid grid-cols-1 lg:grid-cols-10 gap-8 lg:gap-12 items-center w-full">
+                
+                <!-- 30% Текст -->
+                <div class="w-full lg:col-span-3">
+                    <h2 class="text-5xl lg:text-6xl xl:text-7xl c3-font-title mb-6 leading-tight">
+                        Сила <br><span class="c3-accent">Текстур</span>
+                    </h2>
+                    <div class="w-full">
+                        <p class="text-xl c3-font-body opacity-90 leading-relaxed font-light">
+                            Глубоко обожженное дерево, патинированная медь и грубый лён.<br><br>
+                            <span class="opacity-60 text-base">Кейтеринг, где каждая подача — это маленькое, но значимое путешествие во времени.</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 70% Картинка -->
+                <div class="w-full lg:col-span-7 flex justify-center lg:justify-end">
+                    <div class="relative p-2 lg:p-4 bg-white/5 backdrop-blur-md border border-[#8C3A35]/30 rounded-2xl shadow-2xl transform lg:rotate-2 hover:rotate-0 transition-all duration-700 w-full">
+                        <!-- ======================================================== -->
+                        <!-- 🖼️ ИЗОБРАЖЕНИЕ: КАРТОЧКА ФОТОСТИЛЯ 3 (файл: 3.webp) -->
+                        <!-- ======================================================== -->
+                        <img src="3.webp" 
+                             alt="Visualization C3" 
+                             class="w-full h-auto max-h-[75vh] rounded-lg shadow-lg object-cover"
+                             onerror="this.src='https://images.unsplash.com/photo-1516550893923-42d28e5677af?auto=format&fit=crop&q=80&w=1600'">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- КОНЦЕПЦИЯ 04: ЦЕНТР ПРИТЯЖЕНИЯ -->
+    <!-- ============================================ -->
+
+    <!-- C4 S1: Обложка -->
+    <div class="slide c4-bg">
+        <div class="full-img-container">
+            <!-- ======================================================== -->
+            <!-- 🖼️ ИЗОБРАЖЕНИЕ: ОБЛОЖКА КОНЦЕПЦИИ 4 (файл: 4.webp) -->
+            <!-- ======================================================== -->
+            <img src="4.webp" alt="Cover C4" onerror="this.src='https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=2000'">
+        </div>
+        <div class="overlay-layer c4-overlay"></div>
+        <div class="slide-content md:px-16">
+            <div class="uppercase tracking-[0.4em] text-sm c4-accent mb-6 c4-font-body font-bold opacity-90">Концепция 04</div>
+            <h1 class="text-7xl md:text-9xl c4-font-title mb-8 leading-tight text-[#D3D8DE]">Центр<br><span class="c4-accent">Притяжения</span></h1>
+            <p class="text-2xl md:text-3xl c4-font-body opacity-90 max-w-2xl border-l-[4px] border-[#FF5E3A] pl-8 font-light">Инновационная эстетика Smart Luxury и технологичный фокус.</p>
+        </div>
+    </div>
+
+    <!-- C4 S2: Инфо -->
+    <div class="slide c4-bg">
+        <div class="slide-content md:px-16">
+            <h2 class="text-5xl md:text-6xl c4-font-title mb-12 c4-accent">Smart Luxury</h2>
+            <div class="grid-2">
+                <div class="space-y-10">
+                    <p class="text-xl c4-font-body leading-relaxed opacity-90 font-light">Бренд работает как магнит. Элегантная воронка впечатлений, основанная на безупречной геометрии, симметрии и точечных технологичных акцентах.</p>
+                    <div class="flex gap-8">
+                        <div class="flex flex-col items-center gap-3">
+                            <span class="color-swatch m-0 w-12 h-12 rounded-full" style="background-color: #2C2C30;"></span>
+                            <span class="text-xs uppercase tracking-widest opacity-50 font-bold">Graphite</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-3">
+                            <span class="color-swatch m-0 w-12 h-12 rounded-full shadow-[0_0_15px_rgba(255,94,58,0.5)]" style="background-color: #FF5E3A;"></span>
+                            <span class="text-xs uppercase tracking-widest opacity-50 font-bold c4-accent">Orange</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-3">
+                            <span class="color-swatch m-0 w-12 h-12 rounded-full" style="background-color: #D3D8DE;"></span>
+                            <span class="text-xs uppercase tracking-widest opacity-50 font-bold">Steel</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="pl-0 md:pl-10 flex flex-col justify-center">
+                    <h3 class="text-sm font-bold uppercase tracking-[0.3em] mb-4 opacity-50 c4-font-body">Шрифты</h3>
+                    <p class="text-5xl c4-font-title mb-4 tracking-tight">Unbounded</p>
+                    <p class="text-xl c4-font-body opacity-50 tracking-widest uppercase">Gilroy / Inter</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- C4 S3: Логотип (АККУРАТНАЯ ЦВЕТНАЯ ПЛАШКА) -->
+    <div class="slide c4-bg">
+        <div class="logo-img-container">
+            <!-- ======================================================== -->
+            <!-- 🖼️ ИЗОБРАЖЕНИЕ: ЛОГОТИП КОНЦЕПЦИИ 4 (файл: 4_1.webp) -->
+            <!-- ======================================================== -->
+            <img src="4_1.webp" alt="Logo C4" onerror="this.src='https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&q=80&w=2000'">
+        </div>
+
+        <!-- Смещенный текстовый блок на однотонном фоне -->
+        <div class="absolute bottom-6 left-6 md:bottom-12 md:left-12 z-20 max-w-[85vw] md:max-w-md pointer-events-auto">
+            <div class="bg-[#FF5E3A] text-white p-6 md:p-8 rounded-3xl shadow-[0_15px_40px_rgba(255,94,58,0.4)] border border-white/20">
+                <h2 class="text-4xl md:text-5xl c4-font-title mb-3 leading-tight">Точка <br>Фокуса</h2>
+                <p class="text-sm md:text-base c4-font-body opacity-90 leading-relaxed font-medium mb-4">Логотип — это тонкая стальная линия, которая плавно прогибается в центре, создавая идеальную чашу. Внутри — мягкое, пульсирующее оранжевое свечение, символизирующее чистую энергию вкуса.</p>
+                <div class="w-10 h-10 border-2 border-white/50 rounded-full flex items-center justify-center bg-[#FF5E3A]">
+                    <div class="w-3 h-3 bg-white rounded-full animate-pulse shadow-[0_0_15px_white]"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- C4 S4: Веб-сайт -->
+    <div class="slide c4-bg">
+        <div class="full-img-container">
+            <!-- ======================================================== -->
+            <!-- 🖼️ ИЗОБРАЖЕНИЕ: САЙТ КОНЦЕПЦИИ 4 (файл: 4_2.webp) -->
+            <!-- ======================================================== -->
+            <img src="4_2.webp" alt="Web C4" onerror="this.src='https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=2000'">
+        </div>
+        <div class="overlay-layer c4-overlay"></div>
+        <div class="slide-content md:px-16">
+            <h2 class="text-6xl md:text-8xl c4-font-title mb-8 leading-tight">Future <br><span class="c4-accent">Interface</span></h2>
+            <div class="max-w-xl">
+                <p class="text-xl c4-font-body opacity-80 mb-10 leading-relaxed font-light">Минимализм версии 2.0. Плавная, почти невесомая скролл-анимация, матовые темные поверхности и безупречная центральная композиция каждого функционального блока.</p>
+                <button class="bg-[#FF5E3A] hover:bg-white hover:text-[#1A1A1D] transition-colors duration-300 text-white px-12 py-4 font-bold rounded-full text-sm uppercase tracking-widest shadow-lg">Создать событие</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- C4 S5: Визуализация (30% Текст / 70% Изображение) -->
+    <div class="slide c4-bg">
+        <div class="full-img-container opacity-40">
+            <!-- ======================================================== -->
+            <!-- 🖼️ ИЗОБРАЖЕНИЕ: ФОН ДЛЯ ВИЗУАЛИЗАЦИИ 4 (файл: 4.webp) -->
+            <!-- ======================================================== -->
+            <img src="4.webp" alt="Background" onerror="this.src='https://images.unsplash.com/photo-1558403194-611308249627?auto=format&fit=crop&q=80&w=2000'">
+        </div>
+        <div class="overlay-layer c4-overlay absolute inset-0"></div>
+
+        <div class="slide-content z-10 w-full px-[5%] md:px-[8%]" style="max-width: 1600px;">
+            <div class="grid grid-cols-1 lg:grid-cols-10 gap-8 lg:gap-12 items-center w-full">
+                
+                <!-- 30% Текст -->
+                <div class="w-full lg:col-span-3">
+                    <h2 class="text-5xl lg:text-6xl xl:text-7xl c4-font-title mb-6 leading-tight">
+                        Гравитация <br><span class="c4-accent">Вкуса</span>
+                    </h2>
+                    <div class="w-full">
+                        <p class="text-xl c4-font-body opacity-90 leading-relaxed font-light">
+                            Матовая медицинская сталь и темная графитовая керамика.<br><br>
+                            <span class="opacity-60 text-base">Оборудование и посуда, которые выглядят как элементы футуристического космического корабля.</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 70% Картинка -->
+                <div class="w-full lg:col-span-7 flex justify-center lg:justify-end">
+                    <div class="relative p-2 lg:p-4 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl shadow-[0_10px_40px_rgba(255,94,58,0.2)] transform lg:-rotate-2 hover:rotate-0 transition-all duration-700 w-full">
+                        <!-- ======================================================== -->
+                        <!-- 🖼️ ИЗОБРАЖЕНИЕ: КАРТОЧКА ФОТОСТИЛЯ 4 (файл: 4.webp) -->
+                        <!-- ======================================================== -->
+                        <img src="4.webp" 
+                             alt="Visualization C4" 
+                             class="w-full h-auto max-h-[75vh] rounded-lg shadow-lg object-cover"
+                             onerror="this.src='https://images.unsplash.com/photo-1558403194-611308249627?auto=format&fit=crop&q=80&w=1600'">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд Финал -->
+    <div class="slide" style="background: #0a0a0c; color: #fff;">
+        <div class="slide-content items-center text-center">
+            <h2 class="text-5xl md:text-7xl font-light mb-10 italic" style="font-family: 'Playfair Display', serif;">Спасибо за внимание!</h2>
+            <div class="w-16 h-[1px] bg-white/20 mb-8"></div>
+            <p class="text-lg opacity-40 uppercase tracking-[0.4em] font-sans">Вкусные Горизонты 2026 by Feeluck</p>
+        </div>
+    </div>
+
+    <!-- Скрипты взаимодействия -->
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const dotsContainer = document.getElementById('dotsContainer');
+        let currentSlide = 0;
+
+        // Инициализация точек навигации
+        slides.forEach((_, index) => {
+            const dot = document.createElement('div');
+            dot.classList.add('dot');
+            if (index === 0) dot.classList.add('active');
+            dot.addEventListener('click', () => goToSlide(index));
+            dotsContainer.appendChild(dot);
+        });
+
+        const dots = document.querySelectorAll('.dot');
+
+        function updateUI() {
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlide);
+            });
+
+            // Настройка видимости кнопок
+            prevBtn.style.opacity = currentSlide === 0 ? '0.2' : '1';
+            prevBtn.style.pointerEvents = currentSlide === 0 ? 'none' : 'auto';
+            nextBtn.style.opacity = currentSlide === slides.length - 1 ? '0.2' : '1';
+            nextBtn.style.pointerEvents = currentSlide === slides.length - 1 ? 'none' : 'auto';
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            updateUI();
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateUI();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateUI();
+            }
+        }
+
+        // Слушатели событий
+        nextBtn.addEventListener('click', nextSlide);
+        prevBtn.addEventListener('click', prevSlide);
+
+        // Управление с клавиатуры
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // Управление свайпами
+        let touchStartX = 0;
+        let touchEndX = 0;
+        
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        document.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        }, { passive: true });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            if (touchEndX < touchStartX - swipeThreshold) nextSlide();
+            if (touchEndX > touchStartX + swipeThreshold) prevSlide();
+        }
+
+        // Запуск
+        updateUI();
+    </script>
+</body>
+</html>
